@@ -1,0 +1,625 @@
+﻿@{
+    ViewData["Title"] = "AI Marketing Automation Platform";
+}
+
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .navbar-custom {
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 1rem 0;
+    }
+    
+    .navbar-brand {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: #2d3748 !important;
+    }
+    
+    .nav-link {
+        color: #4a5568 !important;
+        font-weight: 500;
+        margin: 0 15px;
+    }
+    
+    .btn-login {
+        color: #667eea !important;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .btn-register {
+        background: #667eea;
+        color: white !important;
+        padding: 8px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-register:hover {
+        background: #5a6fd8;
+        color: white !important;
+    }
+    
+    .hero-section {
+        background: #f7fafc;
+        padding: 80px 0 100px 0;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-content {
+        padding-right: 2rem;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: #4a5568;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+    
+    .hero-description {
+        font-size: 1.1rem;
+        color: #718096;
+        line-height: 1.6;
+        margin-bottom: 2.5rem;
+    }
+    
+    .btn-get-started {
+        background: #667eea;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+        margin-right: 20px;
+    }
+    
+    .btn-get-started:hover {
+        background: #5a6fd8;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-learn-more {
+        color: #667eea;
+        padding: 15px 30px;
+        border: 2px solid #667eea;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+    
+    .btn-learn-more:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    .hero-illustration {
+        text-align: center;
+        position: relative;
+    }
+    
+    .illustration-container {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .woman-character {
+        width: 300px;
+        height: auto;
+        z-index: 2;
+        position: relative;
+    }
+    
+    .floating-card {
+        position: absolute;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        padding: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .card-1 {
+        top: 50px;
+        right: -50px;
+        width: 180px;
+    }
+    
+    .card-2 {
+        bottom: 100px;
+        right: -30px;
+        width: 150px;
+    }
+    
+    .chart-bars {
+        display: flex;
+        align-items: end;
+        gap: 4px;
+        margin-bottom: 10px;
+    }
+    
+    .bar {
+        background: #667eea;
+        border-radius: 2px;
+    }
+    
+    .bar:nth-child(1) { width: 8px; height: 30px; }
+    .bar:nth-child(2) { width: 8px; height: 45px; }
+    .bar:nth-child(3) { width: 8px; height: 25px; }
+    .bar:nth-child(4) { width: 8px; height: 50px; }
+    .bar:nth-child(5) { width: 8px; height: 35px; }
+    
+    .growth-line {
+        color: #48bb78;
+        font-size: 1.2rem;
+        margin-left: 10px;
+    }
+    
+    .user-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #667eea;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.8rem;
+        margin-right: 8px;
+    }
+    
+    @@keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .gear-icon {
+        position: absolute;
+        top: 20px;
+        left: -30px;
+        color: #667eea;
+        font-size: 2rem;
+        animation: rotate 4s linear infinite;
+    }
+    
+    .sparkle-icon {
+        position: absolute;
+        top: 30px;
+        right: 50px;
+        color: #667eea;
+        font-size: 1.5rem;
+        animation: sparkle 2s ease-in-out infinite;
+    }
+    
+    @@keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    @@keyframes sparkle {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.7; transform: scale(1.2); }
+    }
+    
+    @@media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-content {
+            padding-right: 0;
+            margin-bottom: 3rem;
+        }
+        
+        .floating-card {
+            display: none;
+        }
+    }
+</style>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">Marketing Automation</a>
+        
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link btn-login" href="/Identity/Account/Login">Đăng nhập</a>
+            <a class="nav-link btn-register" href="/Identity/Account/Register">Đăng ký</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">Marketing Automation</h1>
+                    <p class="hero-subtitle">Tối ưu hóa các chiến dịch marketing của bạn với tự động hóa được hỗ trợ bởi AI.</p>
+                    <p class="hero-description">Nền tảng của chúng tôi giúp bạn quản lý liên hệ, tạo chiến dịch, xây dựng mẫu email và tối ưu hóa thời gian gửi bằng cách sử dụng các khả năng AI tiên tiến.</p>
+                    
+                    <div class="hero-buttons">
+                        <a href="/Identity/Account/Register" class="btn-get-started">Bắt đầu</a>
+                        <a href="#features" class="btn-learn-more">Tìm hiểu thêm</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="hero-illustration">
+                    <div class="illustration-container">
+                        <!-- Decorative Icons -->
+                        <i class="fas fa-cog gear-icon"></i>
+                        <i class="fas fa-sparkles sparkle-icon"></i>
+                        
+                        <!-- Woman Character SVG -->
+                        <svg class="woman-character" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Woman illustration -->
+                            <circle cx="150" cy="100" r="35" fill="#ffdbac"/>
+                            <path d="M120 90 Q150 70 180 90 Q180 120 150 130 Q120 120 120 90" fill="#2d3748"/>
+                            <rect x="125" y="130" width="50" height="40" rx="5" fill="#667eea"/>
+                            <rect x="130" y="170" width="15" height="25" fill="#ffdbac"/>
+                            <rect x="155" y="170" width="15" height="25" fill="#ffdbac"/>
+                            <rect x="125" y="195" width="50" height="8" rx="4" fill="#2d3748"/>
+                            <!-- Laptop -->
+                            <rect x="100" y="200" width="100" height="60" rx="5" fill="#e2e8f0"/>
+                            <rect x="105" y="205" width="90" height="45" rx="3" fill="#2d3748"/>
+                            <circle cx="150" cy="227" r="2" fill="#667eea"/>
+                        </svg>
+                        
+                        <!-- Floating Analytics Card -->
+                        <div class="floating-card card-1">
+                            <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <i class="fas fa-envelope" style="color: #667eea; margin-right: 8px;"></i>
+                                <div style="height: 4px; background: #667eea; flex: 1; border-radius: 2px;"></div>
+                            </div>
+                            <div class="chart-bars">
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <div class="bar"></div>
+                                <span class="growth-line">↗</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Floating User Card -->
+                        <div class="floating-card card-2">
+                            <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <div class="user-avatar">👤</div>
+                                <div>
+                                    <div style="height: 3px; width: 60px; background: #e2e8f0; border-radius: 2px; margin-bottom: 4px;"></div>
+                                    <div style="height: 3px; width: 40px; background: #e2e8f0; border-radius: 2px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 style="font-size: 2.5rem; font-weight: 700; color: #2d3748; margin-bottom: 1rem;">Tính năng mạnh mẽ</h2>
+                <p style="font-size: 1.2rem; color: #718096;">Mọi thứ bạn cần để chạy các chiến dịch email marketing thành công</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+                        <i class="fas fa-robot" style="font-size: 2rem; color: white;"></i>
+                    </div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Nội dung hỗ trợ AI</h4>
+                    <p style="color: #718096; line-height: 1.6;">Tự động tạo nội dung email hấp dẫn bằng cách sử dụng các khả năng AI tiên tiến.</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #48bb78, #38a169); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+                        <i class="fas fa-chart-bar" style="font-size: 2rem; color: white;"></i>
+                    </div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Phân tích nâng cao</h4>
+                    <p style="color: #718096; line-height: 1.6;">Theo dõi mở, nhấp chuột, chuyển đổi với phân tích thời gian thực và báo cáo chi tiết.</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #ed8936, #dd6b20); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+                        <i class="fas fa-bolt" style="font-size: 2rem; color: white;"></i>
+                    </div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Tự động hóa thông minh</h4>
+                    <p style="color: #718096; line-height: 1.6;">Tạo quy trình làm việc tự động để thu hút khách hàng vào đúng thời điểm.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section style="padding: 80px 0; background: #f8f9fa;">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 style="font-size: 2.5rem; font-weight: 700; color: #2d3748; margin-bottom: 1rem;">Tại sao chọn nền tảng của chúng tôi?</h2>
+                <p style="font-size: 1.2rem; color: #718096;">Mọi thứ bạn cần để mở rộng email marketing với sự tự tin</p>
+            </div>
+        </div>
+        
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4">
+                <div style="padding: 2rem;">
+                    <h3 style="color: #2d3748; margin-bottom: 1.5rem; font-size: 1.8rem;">Công nghệ AI tiên tiến</h3>
+                    <div style="margin-bottom: 2rem;">
+                        <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                            <div style="width: 24px; height: 24px; background: #48bb78; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                <i class="fas fa-check" style="color: white; font-size: 12px;"></i>
+                            </div>
+                            <span style="color: #4a5568; font-size: 1.1rem;">Tự động tạo nội dung email tiếng Việt hấp dẫn</span>
+                        </div>
+                        <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                            <div style="width: 24px; height: 24px; background: #48bb78; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                <i class="fas fa-check" style="color: white; font-size: 12px;"></i>
+                            </div>
+                            <span style="color: #4a5568; font-size: 1.1rem;">Tối ưu hóa tiêu đề thông minh cho tỷ lệ mở cao hơn</span>
+                        </div>
+                        <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                            <div style="width: 24px; height: 24px; background: #48bb78; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                <i class="fas fa-check" style="color: white; font-size: 12px;"></i>
+                            </div>
+                            <span style="color: #4a5568; font-size: 1.1rem;">Phân tích dự đoán để dự báo hiệu suất chiến dịch</span>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 24px; height: 24px; background: #48bb78; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                <i class="fas fa-check" style="color: white; font-size: 12px;"></i>
+                            </div>
+                            <span style="color: #4a5568; font-size: 1.1rem;">Kiểm tra A/B tự động để cải thiện liên tục</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div style="text-align: center;">
+                    <div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: inline-block;">
+                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;">
+                            <i class="fas fa-brain" style="font-size: 3rem; color: white;"></i>
+                        </div>
+                        <h4 style="color: #2d3748; margin-bottom: 0.5rem;">Hỗ trợ AI</h4>
+                        <p style="color: #718096; margin: 0;">Tự động hóa thông minh học từ dữ liệu của bạn</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats & Performance Section -->
+<section style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 style="font-size: 2.5rem; font-weight: 700; color: #2d3748; margin-bottom: 1rem;">Kết quả đã được chứng minh</h2>
+                <p style="font-size: 1.2rem; color: #718096;">Khách hàng của chúng tôi thấy những cải thiện đáng kể trong hiệu suất email marketing</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; font-weight: 700; color: #667eea; margin-bottom: 0.5rem;">98%</div>
+                    <div style="font-size: 1.1rem; color: #4a5568; font-weight: 600;">Tỷ lệ giao hàng</div>
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 0.5rem;">Khả năng giao email hàng đầu ngành</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; font-weight: 700; color: #48bb78; margin-bottom: 0.5rem;">45%</div>
+                    <div style="font-size: 1.1rem; color: #4a5568; font-weight: 600;">Tỷ lệ mở cao hơn</div>
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 0.5rem;">So với mức trung bình ngành</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; font-weight: 700; color: #ed8936; margin-bottom: 0.5rem;">3x</div>
+                    <div style="font-size: 1.1rem; color: #4a5568; font-weight: 600;">Cải thiện ROI</div>
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 0.5rem;">Lợi tức đầu tư marketing</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; font-weight: 700; color: #9f7aea; margin-bottom: 0.5rem;">75%</div>
+                    <div style="font-size: 1.1rem; color: #4a5568; font-weight: 600;">Tiết kiệm thời gian</div>
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 0.5rem;">Ít thời gian cho công việc thủ công</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section style="padding: 80px 0; background: #f8f9fa;">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 style="font-size: 2.5rem; font-weight: 700; color: #2d3748; margin-bottom: 1rem;">Cách thức hoạt động</h2>
+                <p style="font-size: 1.2rem; color: #718096;">Bắt đầu trong vài phút với quy trình 3 bước đơn giản của chúng tôi</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; position: relative;">
+                        <span style="color: white; font-size: 2rem; font-weight: 700;">1</span>
+                        <div style="position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background: #48bb78; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-users" style="color: white; font-size: 12px;"></i>
+                        </div>
+                    </div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Nhập & Tổ chức</h4>
+                    <p style="color: #718096; line-height: 1.6;">Tải lên danh sách liên hệ từ CSV, CRM hoặc thêm thủ công. AI của chúng tôi tự động phân đoạn và tổ chức đối tượng để nhắm mục tiêu tốt hơn.</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #48bb78, #38a169); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; position: relative;">
+                        <span style="color: white; font-size: 2rem; font-weight: 700;">2</span>
+                        <div style="position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-magic" style="color: white; font-size: 12px;"></i>
+                        </div>
+                    </div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Tạo với AI</h4>
+                    <p style="color: #718096; line-height: 1.6;">Để AI của chúng tôi tạo nội dung email tiếng Việt hấp dẫn, hoặc chọn từ các mẫu chuyên nghiệp. Đặt mục tiêu và lên lịch cho thời gian gửi tối ưu.</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #ed8936, #dd6b20); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; position: relative;">
+                        <span style="color: white; font-size: 2rem; font-weight: 700;">3</span>
+                        <div style="position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background: #9f7aea; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-chart-line" style="color: white; font-size: 12px;"></i>
+                        </div>
+                    </div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Theo dõi & Tối ưu</h4>
+                    <p style="color: #718096; line-height: 1.6;">Giám sát hiệu suất với phân tích thời gian thực. Theo dõi mở, nhấp chuột, chuyển đổi và để AI tối ưu hóa các chiến dịch tương lai tự động.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 style="font-size: 2.5rem; font-weight: 700; color: #2d3748; margin-bottom: 1rem;">Bảng giá đơn giản, minh bạch</h2>
+                <p style="font-size: 1.2rem; color: #718096;">Chọn gói phù hợp với nhu cầu kinh doanh của bạn</p>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div style="background: white; border: 2px solid #e2e8f0; border-radius: 16px; padding: 2rem; text-align: center; transition: all 0.3s ease; position: relative;">
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Khởi đầu</h4>
+                    <div style="margin-bottom: 1.5rem;">
+                        <span style="font-size: 3rem; font-weight: 700; color: #667eea;">Miễn phí</span>
+                        <div style="color: #718096;">Mãi mãi</div>
+                    </div>
+                    <ul style="list-style: none; padding: 0; margin-bottom: 2rem;">
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Tới 500 liên hệ
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            1,000 email/tháng
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Mẫu cơ bản
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Hỗ trợ email
+                        </li>
+                    </ul>
+                    <a href="/Identity/Account/Register" style="display: block; background: #667eea; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">Bắt đầu miễn phí</a>
+                </div>
+</div>
+            
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div style="background: white; border: 2px solid #667eea; border-radius: 16px; padding: 2rem; text-align: center; position: relative; transform: scale(1.05);">
+                    <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #667eea; color: white; padding: 6px 20px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">Phổ biến nhất</div>
+                    <h4 style="color: #2d3748; margin-bottom: 1rem;">Chuyên nghiệp</h4>
+                    <div style="margin-bottom: 1.5rem;">
+                        <span style="font-size: 3rem; font-weight: 700; color: #667eea;">$29</span>
+                        <div style="color: #718096;">/tháng</div>
+                    </div>
+                    <ul style="list-style: none; padding: 0; margin-bottom: 2rem;">
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Tới 10,000 liên hệ
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            50,000 email/tháng
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Tạo nội dung AI
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Phân tích nâng cao
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #4a5568;">
+                            <i class="fas fa-check" style="color: #48bb78; margin-right: 8px;"></i>
+                            Hỗ trợ ưu tiên
+                        </li>
+                    </ul>
+                    <a href="/Identity/Account/Register" style="display: block; background: #667eea; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">Bắt đầu dùng thử miễn phí</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section style="padding: 80px 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-8 mx-auto">
+                <h2 style="font-size: 2.8rem; font-weight: 700; margin-bottom: 1rem; color: white;">Sẵn sàng biến đổi Email Marketing của bạn?</h2>
+                <p style="font-size: 1.3rem; margin-bottom: 2.5rem; opacity: 0.9;">Tham gia cùng hàng nghìn doanh nghiệp đã sử dụng AI để tăng cường các chiến dịch email</p>
+                <div style="margin-bottom: 2rem;">
+                    <a href="/Identity/Account/Register" style="background: white; color: #667eea; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1.1rem; margin-right: 20px; display: inline-block; transition: all 0.3s ease;">Bắt đầu dùng thử miễn phí</a>
+                    <a href="/Identity/Account/Login" style="border: 2px solid white; color: white; padding: 13px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 1.1rem; display: inline-block; transition: all 0.3s ease;">Đăng nhập</a>
+                </div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">
+                    ✅ Không cần thẻ tín dụng &nbsp;&nbsp; ✅ Cài đặt trong 5 phút &nbsp;&nbsp; ✅ Hủy bất cứ lúc nào
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+

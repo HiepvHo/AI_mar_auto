@@ -1,0 +1,116 @@
+@model AI_mar_auto.Models.ContactSegment
+
+@{
+    ViewData["Title"] = "Create Segment";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-plus me-2"></i>Create Contact Segment</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to List
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Segment Information</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Segment Name</label>
+                        <input asp-for="Name" class="form-control" placeholder="Enter segment name" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter segment description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Criteria" class="form-label">Criteria</label>
+                        <div class="form-text mb-2">Define criteria for this segment (JSON format)</div>
+                        <textarea asp-for="Criteria" class="form-control" rows="5" placeholder='{"field": "value", "operator": "equals"}'></textarea>
+                        <span asp-validation-for="Criteria" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                                <label asp-for="IsActive" class="form-check-label">Active Segment</label>
+                                <div class="form-text">Only active segments can be used</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input asp-for="AutoUpdate" class="form-check-input" type="checkbox" checked />
+                                <label asp-for="AutoUpdate" class="form-check-label">Auto Update</label>
+                                <div class="form-text">Automatically recalculate contacts</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Create Segment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-lightbulb me-1"></i>Tips</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info small">
+                    <ul class="mb-0">
+                        <li>Use JSON format for criteria</li>
+                        <li>Enable Auto Update for dynamic segments</li>
+                        <li>Use descriptive names for easy identification</li>
+                        <li>Active segments can be used in campaigns</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-code me-1"></i>Sample Criteria</h6>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <strong>Basic Examples:</strong>
+                    <pre class="bg-light p-2 rounded small">
+{
+  "company": "Example Corp",
+  "isSubscribed": true
+}
+
+{
+  "tags": "vip",
+  "isActive": true
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

@@ -1,0 +1,173 @@
+@model IEnumerable<AI_mar_auto.Models.Contact>
+@{
+    ViewData["Title"] = "Liên hệ";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Liên hệ</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Thêm liên hệ mới
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count()</div>
+            <div class="stat-label">Tổng liên hệ</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count(c => c.IsActive)</div>
+            <div class="stat-label">Hoạt động</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count(c => c.IsSubscribed)</div>
+            <div class="stat-label">Đã đăng ký</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@((Model.Any() ? Math.Round(Model.Average(c => c.TotalOpens), 1) : 0))</div>
+            <div class="stat-label">Mở trung bình</div>
+        </div>
+    </div>
+</div>
+
+<!-- Contacts Table -->
+<div class="dashboard-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Tất cả liên hệ</h5>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control" placeholder="Tìm kiếm liên hệ..." style="width: 250px;">
+            <button class="btn btn-outline-secondary">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+    
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tên</th>
+                        <th>Email</th>
+                        <th>Công ty</th>
+                        <th>Trạng thái</th>
+                        <th>Tương tác</th>
+                        <th>Tạo</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var contact in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-medium">@contact.FullName</div>
+                                @if (!string.IsNullOrEmpty(contact.Phone))
+                                {
+                                    <small class="text-muted">@contact.Phone</small>
+                                }
+                            </td>
+                            <td>@contact.Email</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(contact.Company))
+                                {
+                                    @contact.Company
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    @if (contact.IsActive)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Không hoạt động</span>
+                                    }
+                                    
+                                    @if (contact.IsSubscribed)
+                                    {
+                                        <span class="badge bg-primary">Đã đăng ký</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">Hủy đăng ký</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small">
+                                    <div>📧 @contact.TotalEmailsReceived email</div>
+                                    <div>👀 @contact.TotalOpens lần mở</div>
+                                    <div>🖱️ @contact.TotalClicks lần nhấp</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>@contact.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                <small class="text-muted">@contact.CreatedAt.ToString("HH:mm")</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@contact.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@contact.Id" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@contact.Id" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="text-muted">
+                <i class="fas fa-users fa-3x mb-3 d-block"></i>
+                <h5>Chưa có liên hệ nào</h5>
+                <p>Bắt đầu bằng cách thêm liên hệ đầu tiên của bạn!</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Thêm liên hệ đầu tiên
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Simple search functionality
+        document.querySelector('input[placeholder="Tìm kiếm liên hệ..."]').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+} 

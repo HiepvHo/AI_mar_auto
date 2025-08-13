@@ -1,0 +1,325 @@
+@model AI_mar_auto.Models.Campaign
+@{
+    ViewData["Title"] = "Create Campaign";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Create Campaign</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Campaigns
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dashboard-card">
+            <h5 class="mb-3">Campaign Details</h5>
+            
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                
+                <!-- Basic Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">Campaign Name *</label>
+                        <input asp-for="Name" class="form-control" placeholder="Enter campaign name" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Subject" class="form-label">Email Subject *</label>
+                        <input asp-for="Subject" class="form-control" placeholder="Enter email subject" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Brief description of this campaign"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <!-- Email From Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="FromEmail" class="form-label">From Email</label>
+                        <input asp-for="FromEmail" type="email" class="form-control" placeholder="noreply@yourcompany.com" />
+                        <span asp-validation-for="FromEmail" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FromName" class="form-label">From Name</label>
+                        <input asp-for="FromName" class="form-control" placeholder="Your Company Name" />
+                        <span asp-validation-for="FromName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- AI Generation Section -->
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" asp-for="IsAiGenerated" id="aiGeneratedSwitch">
+                        <label class="form-check-label" for="aiGeneratedSwitch">
+                            <i class="fas fa-robot me-2"></i>Use AI to generate email content
+                        </label>
+                    </div>
+                </div>
+
+                <div id="aiPromptSection" class="mb-3" style="display: none;">
+                    <label asp-for="AiPrompt" class="form-label">
+                        <i class="fas fa-magic me-2"></i>AI Prompt - Mô tả nội dung bạn muốn tạo
+                    </label>
+                    <textarea asp-for="AiPrompt" class="form-control" rows="4" 
+                              placeholder="Ví dụ:&#10;- Tạo email mời tham gia hội thảo AI cho sinh viên&#10;- Email quảng cáo khóa học lập trình cho người mới bắt đầu&#10;- Thông báo sự kiện ra mắt sản phẩm mới của công ty&#10;- Email chúc mừng khách hàng VIP nhân dịp cuối năm"></textarea>
+                    <div class="form-text">
+                        <i class="fas fa-lightbulb me-1"></i>
+                        Mẹo: Hãy mô tả cụ thể sản phẩm/dịch vụ, đối tượng khách hàng và lợi ích chính để AI tạo nội dung tốt hơn.
+                    </div>
+                    <button type="button" id="generateAIContent" class="btn btn-primary mt-2">
+                        <i class="fas fa-magic me-2"></i>Tạo nội dung với AI
+                    </button>
+                    <span asp-validation-for="AiPrompt" class="text-danger"></span>
+                </div>
+
+                <!-- Email Content -->
+                <div class="mb-3">
+                    <label asp-for="HtmlContent" class="form-label">Nội dung Email</label>
+                    <textarea asp-for="HtmlContent" class="form-control" rows="15" 
+                              placeholder="Ví dụ:&#10;Chào bạn [Name],&#10;&#10;Công ty ABC xin thông báo về sự kiện...&#10;&#10;Chúng tôi mời bạn tham gia...&#10;&#10;Thanks & Regards,&#10;Tên người gửi"></textarea>
+                    <div class="form-text">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Nếu sử dụng AI, nội dung sẽ được tạo tự động theo format email chuẩn. Bạn có thể chỉnh sửa sau khi tạo.
+                    </div>
+                    <span asp-validation-for="HtmlContent" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PlainTextContent" class="form-label">Plain Text Version (Optional)</label>
+                    <textarea asp-for="PlainTextContent" class="form-control" rows="6" 
+                              placeholder="Plain text version for email clients that don't support HTML"></textarea>
+                    <span asp-validation-for="PlainTextContent" class="text-danger"></span>
+                </div>
+
+                <!-- Scheduling -->
+                <div class="mb-4">
+                    <label asp-for="ScheduledAt" class="form-label">
+                        <i class="fas fa-clock me-2"></i>Schedule Send (Optional)
+                    </label>
+                    <input asp-for="ScheduledAt" type="datetime-local" class="form-control" />
+                    <div class="form-text">Leave empty to save as draft</div>
+                    <span asp-validation-for="ScheduledAt" class="text-danger"></span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Create Campaign
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Tips & Help -->
+        <div class="dashboard-card">
+            <h6><i class="fas fa-lightbulb me-2"></i>Campaign Tips</h6>
+            <ul class="list-unstyled small">
+                <li class="mb-2">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Use clear, compelling subject lines (under 50 characters)
+                </li>
+                <li class="mb-2">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Personalize content with [Name] and [Company] placeholders
+                </li>
+                <li class="mb-2">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Include a clear call-to-action
+                </li>
+                <li class="mb-2">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Test with a small group first
+                </li>
+                <li class="mb-2">
+                    <i class="fas fa-robot text-primary me-2"></i>
+                    Use AI generation for quick, professional content
+                </li>
+            </ul>
+        </div>
+
+        <!-- AI Features -->
+        <div class="dashboard-card">
+            <h6><i class="fas fa-robot me-2"></i>Tính năng AI</h6>
+            <p class="small text-muted">
+                AI có thể giúp bạn tạo nội dung email hấp dẫn:
+            </p>
+            <ul class="list-unstyled small">
+                <li class="mb-1">✨ Tạo nội dung thu hút</li>
+                <li class="mb-1">🎯 Tối ưu cho đối tượng khách hàng</li>
+                <li class="mb-1">📝 Tạo nhiều phiên bản khác nhau</li>
+                <li class="mb-1">💡 Đề xuất cải thiện</li>
+            </ul>
+            
+            <div class="mt-3 p-2 bg-light rounded">
+                <strong class="text-primary">Cách sử dụng:</strong>
+                <ol class="small mb-0 mt-1">
+                    <li>Bật "Use AI to generate email content"</li>
+                    <li>Nhập mô tả email (VD: "Email mời tham gia sự kiện")</li>
+                    <li>Click "Tạo nội dung với AI"</li>
+                    <li>AI sẽ tạo email format chuẩn bằng text thuần</li>
+                    <li>Chỉnh sửa nội dung theo ý muốn</li>
+                </ol>
+                
+                <div class="mt-2 p-2 bg-warning bg-opacity-10 rounded">
+                    <small><strong>Lưu ý:</strong> AI sẽ tạo email text đơn giản, không có HTML tags, theo format chuyên nghiệp</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="dashboard-card">
+            <h6><i class="fas fa-eye me-2"></i>Quick Preview</h6>
+            <div id="emailPreview" class="border rounded p-3" style="background: #f8f9fa; min-height: 100px; font-size: 0.85rem;">
+                <div class="text-muted">Email preview will appear here as you type...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const aiSwitch = document.getElementById('aiGeneratedSwitch');
+            const aiSection = document.getElementById('aiPromptSection');
+            const htmlContent = document.querySelector('textarea[name="HtmlContent"]');
+            const preview = document.getElementById('emailPreview');
+            const generateBtn = document.getElementById('generateAIContent');
+            const aiPrompt = document.querySelector('textarea[name="AiPrompt"]');
+            
+            // Toggle AI prompt section
+            aiSwitch.addEventListener('change', function() {
+                if (this.checked) {
+                    aiSection.style.display = 'block';
+                } else {
+                    aiSection.style.display = 'none';
+                }
+            });
+            
+            // Generate AI content
+            generateBtn.addEventListener('click', async function() {
+                const prompt = aiPrompt.value.trim();
+                if (!prompt) {
+                    alert('Vui lòng nhập mô tả nội dung bạn muốn tạo');
+                    return;
+                }
+                
+                // Disable button and show loading
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang tạo nội dung...';
+                
+                try {
+                    const response = await fetch('/Campaigns/GenerateAIContent', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ prompt: prompt })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        htmlContent.value = data.content;
+                        updatePreview();
+                        
+                        // Show success message
+                        showNotification('Nội dung đã được tạo thành công!', 'success');
+                    } else {
+                        const error = await response.text();
+                        showNotification('Có lỗi xảy ra: ' + error, 'error');
+                    }
+                } catch (error) {
+                    showNotification('Không thể kết nối đến AI service', 'error');
+                    console.error('Error:', error);
+                } finally {
+                    // Re-enable button
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Tạo nội dung với AI';
+                }
+            });
+            
+            // Simple preview update
+            function updatePreview() {
+                const content = htmlContent.value.trim();
+                if (content) {
+                    preview.innerHTML = content;
+                } else {
+                    preview.innerHTML = '<div class="text-muted">Email preview will appear here as you type...</div>';
+                }
+            }
+            
+            htmlContent.addEventListener('input', updatePreview);
+            
+            // Character count for subject
+            const subjectInput = document.querySelector('input[name="Subject"]');
+            if (subjectInput) {
+                const charCount = document.createElement('div');
+                charCount.className = 'form-text';
+                charCount.style.fontSize = '0.75rem';
+                subjectInput.parentNode.appendChild(charCount);
+                
+                function updateCharCount() {
+                    const length = subjectInput.value.length;
+                    charCount.innerHTML = `${length}/50 ký tự`;
+                    if (length > 50) {
+                        charCount.className = 'form-text text-warning';
+                    } else {
+                        charCount.className = 'form-text text-muted';
+                    }
+                }
+                
+                subjectInput.addEventListener('input', updateCharCount);
+                updateCharCount();
+            }
+            
+            // Notification function
+            function showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+                notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                notification.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(notification);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+            }
+        });
+    </script>
+} 

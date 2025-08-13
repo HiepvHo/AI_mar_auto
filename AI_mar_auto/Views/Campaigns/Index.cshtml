@@ -1,0 +1,218 @@
+@model IEnumerable<AI_mar_auto.Models.Campaign>
+@{
+    ViewData["Title"] = "Campaigns";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Campaigns</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Create Campaign
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count()</div>
+            <div class="stat-label">Total Campaigns</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count(c => c.Status == AI_mar_auto.Models.CampaignStatus.Running)</div>
+            <div class="stat-label">Active</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@Model.Count(c => c.Status == AI_mar_auto.Models.CampaignStatus.Completed)</div>
+            <div class="stat-label">Completed</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@(Model.Any() ? Model.Sum(c => c.SentCount) : 0)</div>
+            <div class="stat-label">Total Sent</div>
+        </div>
+    </div>
+</div>
+
+<!-- Campaigns Table -->
+<div class="dashboard-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">All Campaigns</h5>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control" placeholder="Search campaigns..." style="width: 250px;">
+            <button class="btn btn-outline-secondary">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+    
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Status</th>
+                        <th>Recipients</th>
+                        <th>Performance</th>
+                        <th>AI Generated</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var campaign in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-medium">@campaign.Name</div>
+                                <small class="text-muted">@campaign.Subject</small>
+                                @if (!string.IsNullOrEmpty(campaign.Description))
+                                {
+                                    <div><small class="text-muted">@campaign.Description</small></div>
+                                }
+                            </td>
+                            <td>
+                                @switch (campaign.Status)
+                                {
+                                    case AI_mar_auto.Models.CampaignStatus.Draft:
+                                        <span class="badge bg-secondary">Draft</span>
+                                        break;
+                                    case AI_mar_auto.Models.CampaignStatus.Scheduled:
+                                        <span class="badge bg-warning">Scheduled</span>
+                                        break;
+                                    case AI_mar_auto.Models.CampaignStatus.Running:
+                                        <span class="badge bg-primary">Running</span>
+                                        break;
+                                    case AI_mar_auto.Models.CampaignStatus.Completed:
+                                        <span class="badge bg-success">Completed</span>
+                                        break;
+                                    case AI_mar_auto.Models.CampaignStatus.Paused:
+                                        <span class="badge bg-info">Paused</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-light">Unknown</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                <div>📧 @campaign.TotalRecipients recipients</div>
+                                <div>✅ @campaign.SentCount sent</div>
+                            </td>
+                            <td>
+                                <div class="small">
+                                    <div>👀 @campaign.OpenedCount opens (@(campaign.SentCount > 0 ? Math.Round((double)campaign.OpenedCount / campaign.SentCount * 100, 1) : 0)%)</div>
+                                    <div>🖱️ @campaign.ClickedCount clicks (@(campaign.SentCount > 0 ? Math.Round((double)campaign.ClickedCount / campaign.SentCount * 100, 1) : 0)%)</div>
+                                    <div>📤 @campaign.DeliveredCount delivered</div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (campaign.IsAiGenerated)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-robot me-1"></i>AI Generated
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(campaign.AiPrompt))
+                                    {
+                                        <div><small class="text-muted">Prompt: @campaign.AiPrompt.Substring(0, Math.Min(50, campaign.AiPrompt.Length))...</small></div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark">Manual</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@campaign.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                <small class="text-muted">@campaign.CreatedAt.ToString("HH:mm")</small>
+                                @if (campaign.ScheduledAt.HasValue)
+                                {
+                                    <div><small class="text-info">Scheduled: @campaign.ScheduledAt.Value.ToString("MMM dd HH:mm")</small></div>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@campaign.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if (campaign.Status == AI_mar_auto.Models.CampaignStatus.Draft)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@campaign.Id" class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-outline-success btn-sm" onclick="sendCampaign(@campaign.Id)">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    }
+                                    <a asp-action="Delete" asp-route-id="@campaign.Id" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="text-muted">
+                <i class="fas fa-bullhorn fa-3x mb-3 d-block"></i>
+                <h5>No campaigns yet</h5>
+                <p>Create your first marketing campaign to get started!</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Create Your First Campaign
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Simple search functionality
+        document.querySelector('input[placeholder="Search campaigns..."]').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Send campaign function
+        function sendCampaign(campaignId) {
+            if (confirm('Are you sure you want to send this campaign? This action cannot be undone.')) {
+                // Create form and submit
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/Campaigns/Send/' + campaignId;
+                
+                // Add anti-forgery token
+                const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                if (token) {
+                    const hiddenToken = document.createElement('input');
+                    hiddenToken.type = 'hidden';
+                    hiddenToken.name = '__RequestVerificationToken';
+                    hiddenToken.value = token.value;
+                    form.appendChild(hiddenToken);
+                }
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+} 

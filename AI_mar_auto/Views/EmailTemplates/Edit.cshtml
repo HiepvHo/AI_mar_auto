@@ -1,0 +1,112 @@
+@model AI_mar_auto.Models.EmailTemplate
+
+@{
+    ViewData["Title"] = "Edit Template";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-edit me-2"></i>Edit Email Template</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to List
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Template Information</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Name" class="form-label">Template Name</label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Category" class="form-label">Category</label>
+                            <select asp-for="Category" class="form-select">
+                                <option value="">Select Category</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Newsletter">Newsletter</option>
+                                <option value="Promotional">Promotional</option>
+                                <option value="Transactional">Transactional</option>
+                                <option value="Welcome">Welcome</option>
+                                <option value="Follow-up">Follow-up</option>
+                                <option value="Event">Event</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="Category" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HtmlContent" class="form-label">Email Content</label>
+                        <textarea asp-for="HtmlContent" class="form-control" rows="10"></textarea>
+                        <span asp-validation-for="HtmlContent" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                            <label asp-for="IsActive" class="form-check-label">Active Template</label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Template</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Template Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">
+                        <strong>Created:</strong><br>
+                        @Model.CreatedAt.ToString("MMM dd, yyyy 'at' HH:mm")
+                    </small>
+                </div>
+                
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <strong>Last Updated:</strong><br>
+                            @Model.UpdatedAt.Value.ToString("MMM dd, yyyy 'at' HH:mm")
+                        </small>
+                    </div>
+                }
+                
+                <div class="mb-2">
+                    <small class="text-muted">
+                        <strong>Usage Count:</strong> @Model.UsageCount times
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

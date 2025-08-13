@@ -1,0 +1,161 @@
+@model AI_mar_auto.Models.EmailTemplate
+
+@{
+    ViewData["Title"] = "Create Template";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-plus me-2"></i>Create Email Template</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to List
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Template Information</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Name" class="form-label">Template Name</label>
+                            <input asp-for="Name" class="form-control" placeholder="Enter template name" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Category" class="form-label">Category</label>
+                            <select asp-for="Category" class="form-select">
+                                <option value="">Select Category</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Newsletter">Newsletter</option>
+                                <option value="Promotional">Promotional</option>
+                                <option value="Transactional">Transactional</option>
+                                <option value="Welcome">Welcome</option>
+                                <option value="Follow-up">Follow-up</option>
+                                <option value="Event">Event</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="Category" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter template description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HtmlContent" class="form-label">Email Content</label>
+                        <div class="form-text mb-2">You can use HTML tags for formatting</div>
+                        <textarea asp-for="HtmlContent" class="form-control" rows="10" placeholder="Enter email content here..."></textarea>
+                        <span asp-validation-for="HtmlContent" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                            <label asp-for="IsActive" class="form-check-label">Active Template</label>
+                            <div class="form-text">Only active templates can be used in campaigns</div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Create Template
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-lightbulb me-1"></i>Tips</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info small">
+                    <ul class="mb-0">
+                        <li>Use meaningful names for easy identification</li>
+                        <li>Choose appropriate categories for organization</li>
+                        <li>Test your HTML content before using in campaigns</li>
+                        <li>Keep content concise and engaging</li>
+                        <li>Use placeholders for personalization</li>
+                    </ul>
+                </div>
+                
+                <div class="d-grid">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="previewTemplate()">
+                        <i class="fas fa-eye me-1"></i>Preview Content
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-code me-1"></i>Sample HTML</h6>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <strong>Basic Structure:</strong>
+                    <pre class="bg-light p-2 rounded small">
+&lt;h1&gt;Title&lt;/h1&gt;
+&lt;p&gt;Content here...&lt;/p&gt;
+&lt;a href="#"&gt;Call to Action&lt;/a&gt;</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Template Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent" class="border rounded p-3" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Preview content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        function previewTemplate() {
+            const content = document.getElementById('HtmlContent').value;
+            const previewContent = document.getElementById('previewContent');
+            
+            if (content.trim() === '') {
+                previewContent.innerHTML = '<p class="text-muted">No content to preview</p>';
+            } else {
+                previewContent.innerHTML = content;
+            }
+            
+            const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+            modal.show();
+        }
+    </script>
+} 

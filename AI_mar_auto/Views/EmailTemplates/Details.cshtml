@@ -1,0 +1,191 @@
+@model AI_mar_auto.Models.EmailTemplate
+
+@{
+    ViewData["Title"] = "Template Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-file-alt me-2"></i>Template Details</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary me-2">
+            <i class="fas fa-edit me-1"></i>Edit
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to List
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">@Model.Name</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Description:</label>
+                    <p class="text-muted">@(Model.Description ?? "No description provided")</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Category:</label>
+                    <span class="badge bg-info">@(Model.Category ?? "General")</span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Template Content:</label>
+                    <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+                        @if (!string.IsNullOrEmpty(Model.HtmlContent))
+                        {
+                            @Html.Raw(Model.HtmlContent)
+                        }
+                        else
+                        {
+                            <p class="text-muted">No content available</p>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.IsAiGenerated && !string.IsNullOrEmpty(Model.AiPrompt))
+                {
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">AI Prompt Used:</label>
+                        <div class="alert alert-info">
+                            <i class="fas fa-robot me-2"></i>@Model.AiPrompt
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-info-circle me-1"></i>Template Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Status:</strong>
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactive</span>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <strong>Visibility:</strong>
+                    @if (Model.IsPublic)
+                    {
+                        <span class="badge bg-primary">Public</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">Private</span>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <strong>AI Generated:</strong>
+                    @if (Model.IsAiGenerated)
+                    {
+                        <span class="badge bg-info"><i class="fas fa-robot me-1"></i>Yes</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">No</span>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <strong>Usage Count:</strong>
+                    <span class="badge bg-dark">@Model.UsageCount times</span>
+                </div>
+
+                <hr>
+                
+                <div class="mb-2">
+                    <small class="text-muted">
+                        <strong>Created:</strong><br>
+                        @Model.CreatedAt.ToString("MMM dd, yyyy 'at' HH:mm")
+                    </small>
+                </div>
+                
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <strong>Last Updated:</strong><br>
+                            @Model.UpdatedAt.Value.ToString("MMM dd, yyyy 'at' HH:mm")
+                        </small>
+                    </div>
+                }
+
+                @if (Model.LastUsedAt.HasValue)
+                {
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <strong>Last Used:</strong><br>
+                            @Model.LastUsedAt.Value.ToString("MMM dd, yyyy 'at' HH:mm")
+                        </small>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0"><i class="fas fa-cogs me-1"></i>Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                        <i class="fas fa-edit me-1"></i>Edit Template
+                    </a>
+                    <button type="button" class="btn btn-info" onclick="copyTemplate()">
+                        <i class="fas fa-copy me-1"></i>Copy Content
+                    </button>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyTemplate() {
+            const content = '@Html.Raw(Html.Encode(Model.HtmlContent ?? ""))';
+            navigator.clipboard.writeText(content).then(function() {
+                // Show success message
+                const toast = document.createElement('div');
+                toast.className = 'toast align-items-center text-bg-success border-0 position-fixed top-0 end-0 m-3';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas fa-check me-2"></i>Template content copied to clipboard!
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                const bsToast = new bootstrap.Toast(toast);
+                bsToast.show();
+                
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+            });
+        }
+    </script>
+} 

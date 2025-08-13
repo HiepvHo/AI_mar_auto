@@ -1,0 +1,125 @@
+@model AI_mar_auto.Models.Contact
+@{
+    ViewData["Title"] = "Delete Contact";
+}
+
+<div class="content-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-trash me-2 text-danger"></i>Delete Contact</h2>
+            <p class="text-muted">Are you sure you want to delete this contact?</p>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Contacts
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Warning:</strong> This action cannot be undone. All associated campaign data and email tracking will also be removed.
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="fw-medium text-muted">Full Name</label>
+                        <div>@Model.FullName</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-medium text-muted">Email</label>
+                        <div>@Model.Email</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Company))
+                    {
+                        <div class="mb-3">
+                            <label class="fw-medium text-muted">Company</label>
+                            <div>@Model.Company</div>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="fw-medium text-muted">Phone</label>
+                        <div>@(Model.Phone ?? "N/A")</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-medium text-muted">Status</label>
+                        <div>
+                            <span class="badge bg-@(Model.IsSubscribed ? "success" : "secondary")">
+                                @(Model.IsSubscribed ? "Subscribed" : "Unsubscribed")
+                            </span>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success ms-1">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary ms-1">Inactive</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-medium text-muted">Created</label>
+                        <div>@Model.CreatedAt.ToString("MMMM dd, yyyy")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Engagement Stats -->
+            @if (Model.TotalEmailsReceived > 0)
+            {
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6 class="mb-3">Email Engagement</h6>
+                    <div class="row text-center">
+                        <div class="col-3">
+                            <div class="fw-bold text-primary">@Model.TotalEmailsReceived</div>
+                            <small class="text-muted">Emails Received</small>
+                        </div>
+                        <div class="col-3">
+                            <div class="fw-bold text-info">@Model.TotalOpens</div>
+                            <small class="text-muted">Opens</small>
+                        </div>
+                        <div class="col-3">
+                            <div class="fw-bold text-warning">@Model.TotalClicks</div>
+                            <small class="text-muted">Clicks</small>
+                        </div>
+                        <div class="col-3">
+                            <div class="fw-bold text-success">@Math.Round(Model.EngagementRate * 100, 1)%</div>
+                            <small class="text-muted">Engagement</small>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 justify-content-end mt-4">
+                <form asp-action="Delete" method="post" class="d-inline">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you absolutely sure you want to delete this contact? This action cannot be undone.')">
+                        <i class="fas fa-trash me-1"></i>Yes, Delete Contact
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card-header.bg-danger {
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.alert-warning {
+    border-left: 4px solid #ffc107;
+}
+</style> 

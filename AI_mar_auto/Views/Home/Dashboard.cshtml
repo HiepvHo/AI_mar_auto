@@ -1,0 +1,424 @@
+@model AI_mar_auto.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .dashboard-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 25px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .dashboard-card:hover {
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card.card-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .stat-card.card-success {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    }
+    
+    .stat-card.card-info {
+        background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+    }
+    
+    .stat-card.card-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        transition: all 0.5s ease;
+    }
+    
+    .stat-card:hover::before {
+        top: -10%;
+        right: -10%;
+    }
+    
+    .stat-icon {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 1.5rem;
+        opacity: 0.3;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        line-height: 1;
+    }
+    
+    .stat-label {
+        font-size: 0.95rem;
+        opacity: 0.95;
+        font-weight: 500;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .recent-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .recent-item:last-child {
+        border-bottom: none;
+    }
+    
+    .campaign-status {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-running { background: #d1ecf1; color: #0c5460; }
+    .status-draft { background: #f8d7da; color: #721c24; }
+    .status-scheduled { background: #fff3cd; color: #856404; }
+    
+    .chart-container {
+        height: 300px;
+        position: relative;
+    }
+    
+    .metric-trend {
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    .trend-up { color: #28a745; }
+    .trend-down { color: #dc3545; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-0">📊 Dashboard</h1>
+        <p class="text-muted">Chào mừng trở lại! Đây là những gì đang xảy ra với các chiến dịch của bạn.</p>
+    </div>
+    <div>
+        <a href="/Campaigns/Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Chiến dịch mới
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card card-primary">
+            <i class="fas fa-users stat-icon"></i>
+            <div class="stat-number">@Model.TotalContacts.ToString("N0")</div>
+            <div class="stat-label">Tổng liên hệ</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card card-success">
+            <i class="fas fa-bullhorn stat-icon"></i>
+            <div class="stat-number">@Model.TotalCampaigns</div>
+            <div class="stat-label">Tổng chiến dịch</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card card-info">
+            <i class="fas fa-envelope stat-icon"></i>
+            <div class="stat-number">@((Model.TotalCampaigns * 1500).ToString("N0"))</div>
+            <div class="stat-label">Email đã gửi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card card-warning">
+            <i class="fas fa-chart-line stat-icon"></i>
+            <div class="stat-number">28.5%</div>
+            <div class="stat-label">Tỷ lệ mở trung bình</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart and Quick Actions Row -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dashboard-card">
+            <h5 class="mb-3">Hiệu suất chiến dịch gần đây</h5>
+            <div class="chart-container">
+                <canvas id="campaignChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="dashboard-card">
+            <h5 class="mb-3">Hành động nhanh</h5>
+            <div class="d-grid gap-2">
+                <a href="/Campaigns/Create" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Tạo chiến dịch
+                </a>
+                <a href="/Contacts/Create" class="btn btn-outline-primary">
+                    <i class="fas fa-user-plus me-2"></i>Thêm liên hệ
+                </a>
+                <a href="/EmailTemplates/Create" class="btn btn-outline-secondary">
+                    <i class="fas fa-envelope me-2"></i>Mẫu mới
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Campaigns Table -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Chiến dịch đang hoạt động</h5>
+                <a href="/Campaigns" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tên</th>
+                            <th>Trạng thái</th>
+                            <th>Đã gửi</th>
+                            <th>Tỷ lệ mở</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="fw-medium">Chiến dịch chào mừng</div>
+                                <small class="text-muted">Tạo 2 ngày trước</small>
+                            </td>
+                            <td>
+                                <span class="status-badge status-sent">Đã gửi</span>
+                            </td>
+                            <td>1,500</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2">30.0%</span>
+                                    <div class="progress" style="width: 60px; height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 30%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">Xem</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="fw-medium">Cập nhật sản phẩm</div>
+                                <small class="text-muted">Tạo 1 ngày trước</small>
+                            </td>
+                            <td>
+                                <span class="status-badge status-scheduled">Đã lên lịch</span>
+                            </td>
+                            <td>2,000</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2">25.5%</span>
+                                    <div class="progress" style="width: 60px; height: 6px;">
+                                        <div class="progress-bar bg-warning" style="width: 25.5%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">Chỉnh sửa</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="fw-medium">Ưu đãi nghỉ lễ</div>
+                                <small class="text-muted">Tạo 3 giờ trước</small>
+                            </td>
+                            <td>
+                                <span class="status-badge status-sent">Đã gửi</span>
+                            </td>
+                            <td>1,200</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2">32.8%</span>
+                                    <div class="progress" style="width: 60px; height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 32.8%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">Xem</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row mt-4">
+    <div class="col-lg-6">
+        <div class="dashboard-card">
+            <h5 class="mb-3">Hoạt động gần đây</h5>
+            <div class="list-group list-group-flush">
+                @foreach (var activity in Model.RecentActivity.Take(5))
+                {
+                    <div class="list-group-item border-0 px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                @if (activity.Type == "Sent")
+                                {
+                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <i class="fas fa-paper-plane text-white" style="font-size: 0.75rem;"></i>
+                                    </div>
+                                }
+                                else if (activity.Type == "Open")
+                                {
+                                    <div class="bg-success rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <i class="fas fa-envelope-open text-white" style="font-size: 0.75rem;"></i>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="bg-info rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        <i class="fas fa-mouse-pointer text-white" style="font-size: 0.75rem;"></i>
+                                    </div>
+                                }
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div class="fw-medium">@activity.Description</div>
+                                <small class="text-muted">@activity.Timestamp.ToString("MMM dd, yyyy HH:mm")</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="dashboard-card">
+            <h5 class="mb-3">Liên hệ hiệu suất cao nhất</h5>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item border-0 px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-medium">john.doe@example.com</div>
+                        <small class="text-muted">Điểm tương tác: 95%</small>
+                    </div>
+                    <span class="badge bg-success">Cao</span>
+                </div>
+                <div class="list-group-item border-0 px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-medium">jane.smith@example.com</div>
+                        <small class="text-muted">Điểm tương tác: 88%</small>
+                    </div>
+                    <span class="badge bg-success">Cao</span>
+                </div>
+                <div class="list-group-item border-0 px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-medium">bob.wilson@example.com</div>
+                        <small class="text-muted">Điểm tương tác: 72%</small>
+                    </div>
+                    <span class="badge bg-warning">Trung bình</span>
+                </div>
+                <div class="list-group-item border-0 px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-medium">alice.brown@example.com</div>
+                        <small class="text-muted">Điểm tương tác: 68%</small>
+                    </div>
+                    <span class="badge bg-warning">Trung bình</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Campaign Performance Chart
+        const ctx = document.getElementById('campaignChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                datasets: [{
+                    label: 'Active Campaigns',
+                    data: [12, 19, 15, 25, 22, 30, 28],
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#007bff',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f0f0f0'
+                        },
+                        ticks: {
+                            color: '#666'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#666'
+                        }
+                    }
+                },
+                elements: {
+                    point: {
+                        hoverRadius: 8
+                    }
+                }
+            }
+        });
+    </script>
+} 

@@ -1,0 +1,445 @@
+@model AI_mar_auto.Models.Contact
+
+@{
+    ViewData["Title"] = "Contact Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user me-2"></i>Contact Details</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary me-2">
+            <i class="fas fa-edit me-1"></i>Edit
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to List
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Contact Information -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-user-circle me-2"></i>Contact Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4"><strong>Name:</strong></div>
+                    <div class="col-sm-8">
+                        @if (!string.IsNullOrEmpty(Model.FullName.Trim()))
+                        {
+                            <span>@Model.FullName</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No name provided</span>
+                        }
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4"><strong>Email:</strong></div>
+                    <div class="col-sm-8">
+                        <a href="mailto:@Model.Email" class="text-decoration-none">
+                            <i class="fas fa-envelope me-1"></i>@Model.Email
+                        </a>
+                    </div>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.Phone))
+                {
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Phone:</strong></div>
+                        <div class="col-sm-8">
+                            <a href="tel:@Model.Phone" class="text-decoration-none">
+                                <i class="fas fa-phone me-1"></i>@Model.Phone
+                            </a>
+                        </div>
+                    </div>
+                }
+                
+                @if (!string.IsNullOrEmpty(Model.Company))
+                {
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Company:</strong></div>
+                        <div class="col-sm-8">
+                            <i class="fas fa-building me-1"></i>@Model.Company
+                        </div>
+                    </div>
+                }
+                
+                @if (!string.IsNullOrEmpty(Model.Tags))
+                {
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Tags:</strong></div>
+                        <div class="col-sm-8">
+                            @{
+                                var tags = Model.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                            }
+                            @foreach (var tag in tags)
+                            {
+                                <span class="badge bg-secondary me-1">@tag.Trim()</span>
+                            }
+                        </div>
+                    </div>
+                }
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4"><strong>Status:</strong></div>
+                    <div class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary"><i class="fas fa-pause me-1"></i>Inactive</span>
+                        }
+                        
+                        @if (Model.IsSubscribed)
+                        {
+                            <span class="badge bg-info ms-2"><i class="fas fa-envelope-open me-1"></i>Subscribed</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning ms-2"><i class="fas fa-envelope-open-text me-1"></i>Unsubscribed</span>
+                        }
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4"><strong>Created:</strong></div>
+                    <div class="col-sm-8">
+                        <span class="text-muted">@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' HH:mm")</span>
+                    </div>
+                </div>
+                
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Last Updated:</strong></div>
+                        <div class="col-sm-8">
+                            <span class="text-muted">@Model.UpdatedAt.Value.ToString("MMMM dd, yyyy 'at' HH:mm")</span>
+                        </div>
+                    </div>
+                }
+                
+                @if (Model.LastEngagement.HasValue)
+                {
+                    <div class="row">
+                        <div class="col-sm-4"><strong>Last Engagement:</strong></div>
+                        <div class="col-sm-8">
+                            <span class="text-muted">@Model.LastEngagement.Value.ToString("MMMM dd, yyyy 'at' HH:mm")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <!-- Engagement Statistics -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i>Engagement Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h4 class="mt-2 mb-0">@Model.TotalEmailsReceived</h4>
+                            <small class="text-muted">Emails Received</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-envelope-open"></i>
+                            </div>
+                            <h4 class="mt-2 mb-0">@Model.TotalOpens</h4>
+                            <small class="text-muted">Emails Opened</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-mouse-pointer"></i>
+                            </div>
+                            <h4 class="mt-2 mb-0">@Model.TotalClicks</h4>
+                            <small class="text-muted">Links Clicked</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <h4 class="mt-2 mb-0">@Model.EngagementRate.ToString("P0")</h4>
+                            <small class="text-muted">Engagement Rate</small>
+                        </div>
+                    </div>
+                </div>
+                
+                @if (Model.TotalEmailsReceived > 0)
+                {
+                    <div class="mt-3">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="progress mb-2" style="height: 8px;">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         style="width: @((double)Model.TotalOpens / Model.TotalEmailsReceived * 100)%"></div>
+                                </div>
+                                <small class="text-muted">Open Rate: @((double)Model.TotalOpens / Model.TotalEmailsReceived).ToString("P1")</small>
+                            </div>
+                            <div class="col-6">
+                                <div class="progress mb-2" style="height: 8px;">
+                                    <div class="progress-bar bg-info" role="progressbar" 
+                                         style="width: @((double)Model.TotalClicks / Model.TotalEmailsReceived * 100)%"></div>
+                                </div>
+                                <small class="text-muted">Click Rate: @((double)Model.TotalClicks / Model.TotalEmailsReceived).ToString("P1")</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Campaign History -->
+@if (Model.CampaignContacts.Any())
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><i class="fas fa-bullhorn me-2"></i>Campaign History</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Campaign</th>
+                            <th>Added Date</th>
+                            <th>Status</th>
+                            <th>Sent</th>
+                            <th>Opened</th>
+                            <th>Clicked</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var campaignContact in Model.CampaignContacts.OrderByDescending(cc => cc.AddedAt))
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@campaignContact.Campaign.Name</strong>
+                                    @if (!string.IsNullOrEmpty(campaignContact.Campaign.Subject))
+                                    {
+                                        <br><small class="text-muted">@campaignContact.Campaign.Subject</small>
+                                    }
+                                </td>
+                                <td>@campaignContact.AddedAt.ToString("MM/dd/yyyy")</td>
+                                <td>
+                                    @if (campaignContact.IsBounced)
+                                    {
+                                        <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>Bounced</span>
+                                    }
+                                    else if (campaignContact.IsUnsubscribed)
+                                    {
+                                        <span class="badge bg-warning"><i class="fas fa-user-times me-1"></i>Unsubscribed</span>
+                                    }
+                                    else if (campaignContact.IsClicked)
+                                    {
+                                        <span class="badge bg-success"><i class="fas fa-mouse-pointer me-1"></i>Clicked</span>
+                                    }
+                                    else if (campaignContact.IsOpened)
+                                    {
+                                        <span class="badge bg-info"><i class="fas fa-envelope-open me-1"></i>Opened</span>
+                                    }
+                                    else if (campaignContact.IsSent)
+                                    {
+                                        <span class="badge bg-primary"><i class="fas fa-paper-plane me-1"></i>Sent</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i>Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (campaignContact.SentAt.HasValue)
+                                    {
+                                        <small>@campaignContact.SentAt.Value.ToString("MM/dd/yyyy HH:mm")</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (campaignContact.OpenedAt.HasValue)
+                                    {
+                                        <small>@campaignContact.OpenedAt.Value.ToString("MM/dd/yyyy HH:mm")</small>
+                                        @if (campaignContact.OpenCount > 1)
+                                        {
+                                            <span class="badge bg-light text-dark ms-1">@campaignContact.OpenCount</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (campaignContact.ClickedAt.HasValue)
+                                    {
+                                        <small>@campaignContact.ClickedAt.Value.ToString("MM/dd/yyyy HH:mm")</small>
+                                        @if (campaignContact.ClickCount > 1)
+                                        {
+                                            <span class="badge bg-light text-dark ms-1">@campaignContact.ClickCount</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="Campaigns" asp-action="Details" asp-route-id="@campaignContact.Campaign.Id" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><i class="fas fa-bullhorn me-2"></i>Campaign History</h5>
+        </div>
+        <div class="card-body text-center">
+            <div class="py-4">
+                <i class="fas fa-bullhorn fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No campaigns yet</h5>
+                <p class="text-muted">This contact hasn't been included in any campaigns.</p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Email Tracking History -->
+@if (Model.EmailTrackings.Any())
+{
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Email Tracking History</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Event</th>
+                            <th>Campaign</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var tracking in Model.EmailTrackings.OrderByDescending(et => et.Timestamp).Take(20))
+                        {
+                            <tr>
+                                <td>@tracking.Timestamp.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td>
+                                    @switch (tracking.Type)
+                                    {
+                                        case AI_mar_auto.Models.EmailTrackingType.Sent:
+                                            <span class="badge bg-primary"><i class="fas fa-paper-plane me-1"></i>Sent</span>
+                                            break;
+                                        case AI_mar_auto.Models.EmailTrackingType.Open:
+                                            <span class="badge bg-success"><i class="fas fa-envelope-open me-1"></i>Opened</span>
+                                            break;
+                                        case AI_mar_auto.Models.EmailTrackingType.Click:
+                                            <span class="badge bg-info"><i class="fas fa-mouse-pointer me-1"></i>Clicked</span>
+                                            break;
+                                        case AI_mar_auto.Models.EmailTrackingType.Bounce:
+                                            <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>Bounced</span>
+                                            break;
+                                        case AI_mar_auto.Models.EmailTrackingType.Unsubscribe:
+                                            <span class="badge bg-warning"><i class="fas fa-user-times me-1"></i>Unsubscribed</span>
+                                            break;
+                                        case AI_mar_auto.Models.EmailTrackingType.Delivered:
+                                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Delivered</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@tracking.Type</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (tracking.Campaign != null)
+                                    {
+                                        <a asp-controller="Campaigns" asp-action="Details" asp-route-id="@tracking.Campaign.Id" 
+                                           class="text-decoration-none">@tracking.Campaign.Name</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(tracking.ClickUrl))
+                                    {
+                                        <small><strong>URL:</strong> @tracking.ClickUrl</small>
+                                    }
+                                    @if (!string.IsNullOrEmpty(tracking.BounceReason))
+                                    {
+                                        <small><strong>Reason:</strong> @tracking.BounceReason</small>
+                                    }
+                                    @if (!string.IsNullOrEmpty(tracking.EventData))
+                                    {
+                                        <small>@tracking.EventData</small>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.EmailTrackings.Count() > 20)
+            {
+                <div class="text-center mt-3">
+                    <small class="text-muted">Showing last 20 events of @Model.EmailTrackings.Count() total</small>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Email Tracking History</h5>
+        </div>
+        <div class="card-body text-center">
+            <div class="py-4">
+                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No tracking history</h5>
+                <p class="text-muted">No email tracking events recorded for this contact yet.</p>
+            </div>
+        </div>
+    </div>
+} 
